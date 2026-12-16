@@ -30,23 +30,23 @@ public class DefaultBehaviour
     public virtual void Update(){}
 
     /// <summary>
-    /// Called <c>FixedUpdateRate</c> times per second
-    /// <para><c>FixedUpdateRate</c> Default = 60</para>
+    /// Called <c>fixedUpdateRate</c> times per second
+    /// <para><c>fixedUpdateRate</c> Default = 60</para>
     /// </summary>
     public virtual void FixedUpdate(){}
 
     /// <summary>
-    /// Called after <c>Update</c> and <c>FixedUpdate</c>
+    /// Called after <c>Update()</c> and <c>FixedUpdate()</c>
     /// </summary>
     public virtual void LateUpdate(){}
 
     /// <summary>
-    /// Called after <c>Update</c>, <c>FixedUpdate</c> and <c>LateUpdate</c> at the same rate as <c>FixedUpdate</c>
+    /// Called after <c>Update()</c>, <c>FixedUpdate()</c> and <c>LateUpdate()</c> at the same rate as <c>FixedUpdate()</c>
     /// </summary>
     public virtual void LateFixedUpdate(){}
 
     /// <summary>
-    /// Calls <c>Start</c> for all active objects using <c>DefaultBehaviour</c>
+    /// Calls <c>Start()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
     public static void StartAll()
     {
@@ -57,7 +57,7 @@ public class DefaultBehaviour
     }
 
     /// <summary>
-    /// Calls <c>Update</c> for all active objects using <c>DefaultBehaviour</c>
+    /// Calls <c>Update()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
     public static void UpdateAll()
     {
@@ -68,7 +68,7 @@ public class DefaultBehaviour
     }
 
     /// <summary>
-    /// Calls <c>FixedUpdate</c> for all active objects using <c>DefaultBehaviour</c>
+    /// Calls <c>FixedUpdate()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
     public static void FixedUpdateAll()
     {
@@ -79,7 +79,7 @@ public class DefaultBehaviour
     }
 
     /// <summary>
-    /// Calls <c>LateUpdate</c> for all active objects using <c>DefaultBehaviour</c>
+    /// Calls <c>LateUpdate()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
     public static void LateUpdateAll()
     {
@@ -90,7 +90,7 @@ public class DefaultBehaviour
     }
 
     /// <summary>
-    /// Calls <c>LateFixedUpdate</c> for all active objects using <c>DefaultBehaviour</c>
+    /// Calls <c>LateFixedUpdate()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
     public static void LateFixedUpdateAll()
     {

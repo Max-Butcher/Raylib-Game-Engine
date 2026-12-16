@@ -30,4 +30,18 @@ public static class Time
         deltaTime = time - lastTime;
         lastTime = time;
     }
+
+    public static float lastFixedUpdateTime = 0f;
+    /// <summary>
+    /// Determines if enough time has passed to call <c>FixedUpdate()</c> based on the <c>fixedUpdateRate</c> defined in <c>EngineStats</c>
+    /// </summary>
+    public static bool ShouldCallFixedUpdate()
+    {
+        if (Time.time - lastFixedUpdateTime >= 1f / EngineStats.fixedUpdateRate)
+        {
+            lastFixedUpdateTime = Time.time;
+            return true;
+        }
+        return false;
+    }
 }

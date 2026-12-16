@@ -10,6 +10,9 @@ internal static class Draw
         return new Vector2(Raylib.GetScreenCenter().X - (objSize.X / 2f), Raylib.GetScreenCenter().Y - (objSize.Y / 2));
     }
 
+    /// <summary>
+    /// Prints text to the screen, centered by default
+    /// </summary>
     public static void DrawText(string text, Vector2? pos = null, float fontSize = 100f, Font? font = null, float spacing = 2f, Color? color = null)
     {
         Color activeColor = color ?? Color.White;
@@ -19,6 +22,9 @@ internal static class Draw
         Raylib.DrawTextEx(activeFont, text, activePos, fontSize, spacing, activeColor);
     }
 
+    /// <summary>
+    /// Prints a texture to the screen, centered by default
+    /// </summary>
     public static void DrawTexture(Texture2D texture, Vector2? pos = null, float rot = 0f, float scale = 1f, Color? tint = null)
     {
         Color activeColor = tint ?? Color.White;

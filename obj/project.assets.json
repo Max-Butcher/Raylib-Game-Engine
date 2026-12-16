@@ -235,11 +235,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\SnakeGame\\SnakeGame.csproj",
-      "projectName": "SnakeGame",
-      "projectPath": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\SnakeGame\\SnakeGame.csproj",
+      "projectUniqueName": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\2DEngine\\2DEngine.csproj",
+      "projectName": "2DEngine",
+      "projectPath": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\2DEngine\\2DEngine.csproj",
       "packagesPath": "C:\\Users\\Max\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\SnakeGame\\obj\\",
+      "outputPath": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\2DEngine\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Max\\AppData\\Roaming\\NuGet\\NuGet.Config",
