@@ -1,0 +1,125 @@
+using System.Numerics;
+using Raylib_cs;
+
+namespace Engine;
+
+public class Renderer
+{
+    public enum RenderLayer
+    {
+        Background = 0,
+        Default = 1,
+        Entities = 2,
+        Player = 3,
+        UI = 4
+    }
+
+    /// <summary>
+    /// Renders all active <c>GameObject</c> instances in the scene
+    /// <para>Objects are rendered in the following order:</para><para>RenderLayer</para><para>Transform.Position.Z</para><para>Random</para>
+    /// </summary>
+    public static void RenderAll()
+    {
+        List<GameObject> renderQueue = DefaultBehaviour.allDefaultBehaviourObjs
+            .OfType<GameObject>()
+            .Where(g => g.isActive)
+            .OrderBy(g => (int)g.renderLayer)
+            .OrderBy(g => g.Transform.position.Z)
+            .OrderBy(g => Random.Shared.Next())
+            .ToList();
+
+        foreach (var obj in renderQueue)
+        {
+            RenderGameObject(obj);
+        }
+    }
+
+    /// <summary>
+    /// Finds the top left position to render an object of size <c>objSize</c> in the center of the screen
+    /// </summary>
+    private static Vector2 CentrePosition(Vector2 size, Vector2? pos = null)
+    {
+        Vector2 activePos = pos ?? Vector2.Zero;
+        return new Vector2(Raylib.GetScreenCenter().X - (size.X / 2f) + activePos.X, Raylib.GetScreenCenter().Y - (size.Y / 2) + activePos.Y);
+    }
+
+    /// <summary>
+    /// Prints text to the screen
+    /// </summary>
+    public static void RenderText(string text, Vector2? pos = null, float fontSize = 128f, Font? font = null, float spacing = 2f, Color? color = null)
+    {
+        Color activeColor = color ?? Color.White;
+        Font activeFont = font ?? Assets.tomorrowFont;
+        Vector2 textSize = Raylib.MeasureTextEx(activeFont, text, fontSize, spacing);
+        Vector2 activePos = pos != null ? CentrePosition(textSize, pos) : CentrePosition(textSize);
+        Raylib.DrawTextEx(activeFont, text, activePos, fontSize, spacing, activeColor);
+    }
+
+    /// <summary>
+    /// Prints a texture to the screen
+    /// </summary>
+    public static void RenderTexture(Texture2D texture, Vector2? pos = null, float rot = 0f, float scale = 1f, Color? tint = null)
+    {
+        Color activeColor = tint ?? Color.White;
+        Vector2 activePos = pos != null ? CentrePosition(texture.Dimensions, pos) : CentrePosition(texture.Dimensions);
+
+        Raylib.DrawTextureEx(texture, activePos, rot, scale, activeColor);
+    }
+
+    /// <summary>
+    /// Prints a rectangle to the screen
+    /// </summary>
+    public static void RenderRectangle(Vector2 size, Vector2? pos = null, Color? color = null)
+    {
+        Color activeColor = color ?? Color.White;
+        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
+
+        Raylib.DrawRectangleV(activePos, size, activeColor);
+    }
+
+    /// <summary>
+    /// Prints a squircle to the screen
+    /// </summary>
+    public static void RenderSquircle(Vector2 size, Vector2? pos = null, float roundness = 0.25f, int segments = 25, Color? color = null)
+    {
+        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
+        Color activeColor = color ?? Color.White;
+        Rectangle rec = new Rectangle(activePos.X, activePos.Y, size.X, size.Y);
+        Raylib.DrawRectangleRounded(rec, roundness, segments, activeColor);
+    }
+
+    /// <summary>
+    /// Prints a gradient rectangle to the screen, centered by default
+    /// </summary>
+    public static void RenderGradientRectangle(Vector2 size, Color topLeft, Color bottomLeft, Color topRight, Color bottomRight, Vector2? pos = null)
+    {
+        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
+        Rectangle rec = new Rectangle(activePos.X, activePos.Y, size.X, size.Y);
+        Raylib.DrawRectangleGradientEx(rec, topLeft, bottomLeft, topRight, bottomRight);
+    }
+
+    /// <summary>
+    /// Renders a <c>GameObject</c> to the screen based on its type
+    /// </summary>
+    public static void RenderGameObject(GameObject gameObject)
+    {
+        switch (gameObject)
+        {
+            case GameImage g:
+                RenderTexture(g.image, g.Transform.PositionVector2(), g.Transform.rotation, g.Transform.scale, g.tint);
+                break;
+            case GameText g:
+                RenderText(g.text, g.Transform.PositionVector2(), g.fontSize, g.font, g.spacing, g.color);
+                break;
+            case GameRectangle g:
+                RenderRectangle(g.size, g.Transform.PositionVector2(), g.color);
+                break;
+            case GameRectangleGradient g:
+                RenderGradientRectangle(g.size, g.topLeft, g.bottomLeft, g.topRight, g.bottomRight);
+                break;
+            case GameSquircle g:
+                RenderSquircle(g.size, g.Transform.PositionVector2(), g.roundness, g.segments, g.color);
+                break;
+        }
+    }
+}

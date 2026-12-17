@@ -1,13 +1,13 @@
 using System;
 
-namespace SnakeGame;
+namespace Engine;
 
-public class DefaultBehaviour
+public abstract class DefaultBehaviour
 {
     /// <summary>
     /// List of all active objects using <c>DefaultBehaviour</c>
     /// </summary>
-    private static List<DefaultBehaviour> allDefaultBehaviourObjs = new();
+    public static List<DefaultBehaviour> allDefaultBehaviourObjs = new();
 
     public DefaultBehaviour()
     {

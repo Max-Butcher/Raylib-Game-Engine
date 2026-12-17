@@ -1,7 +1,9 @@
 ﻿using Raylib_cs;
-using SnakeGame;
+using Engine;
+using System.Numerics;
+using System.Diagnostics;
 
-internal static class Engine
+internal static class GameEngine
 {
     [STAThread]
     public static void Main()
@@ -11,6 +13,8 @@ internal static class Engine
         /// </summary>
         Raylib.SetConfigFlags(ConfigFlags.FullscreenMode);
         Raylib.InitWindow(0, 0, "Game");
+
+        while (!Raylib.IsWindowReady()){};
 
         /// <summary>
         /// Loads all assets and calls <c>Start()</c> for all active objects using <c>DefaultBehaviour</c>
@@ -45,6 +49,7 @@ internal static class Engine
             Raylib.EndDrawing();
         }
 
+        Raylib.UnloadFont(Assets.tomorrowFont);
         Raylib.CloseWindow();
     }
 }

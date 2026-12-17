@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace SnakeGame;
+namespace Engine;
 
 public static class Time
 {
