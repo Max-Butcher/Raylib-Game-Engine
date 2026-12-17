@@ -1,7 +1,5 @@
 ﻿using Raylib_cs;
 using Engine;
-using System.Numerics;
-using System.Diagnostics;
 
 internal static class GameEngine
 {
@@ -11,8 +9,8 @@ internal static class GameEngine
         /// <summary>
         /// Sets the window to fullscreen and initializes it with the title "Game"
         /// </summary>
-        Raylib.SetConfigFlags(ConfigFlags.FullscreenMode);
-        Raylib.InitWindow(0, 0, "Game");
+        Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
+        Raylib.InitWindow(960, 540, "Game");
 
         while (!Raylib.IsWindowReady()){};
 
@@ -45,6 +43,8 @@ internal static class GameEngine
             {
                 DefaultBehaviour.LateFixedUpdateAll();
             }
+
+            Renderer.RenderAll();
 
             Raylib.EndDrawing();
         }

@@ -23,9 +23,9 @@ public class Renderer
         List<GameObject> renderQueue = DefaultBehaviour.allDefaultBehaviourObjs
             .OfType<GameObject>()
             .Where(g => g.isActive)
-            .OrderBy(g => (int)g.renderLayer)
-            .OrderBy(g => g.Transform.position.Z)
-            .OrderBy(g => Random.Shared.Next())
+            .OrderBy(g => g.renderLayer)
+            .ThenBy(g => g.Transform.position.Z)
+            .ThenBy(g => Random.Shared.Next())
             .ToList();
 
         foreach (var obj in renderQueue)
@@ -44,14 +44,36 @@ public class Renderer
     }
 
     /// <summary>
+    /// Returns the size of the object when scaled to the window size
+    /// </summary>
+    private static Vector2 GetUniformSize(Vector2 size)
+    {
+        float uniformScale = GetUniformScale();
+        return new Vector2(size.X * uniformScale, size.Y * uniformScale);
+    }
+
+    /// <summary>
+    /// Returns the scale of the window compared to <c>defaultCanvasResolution</c>
+    /// </summary>
+    private static float GetUniformScale()
+    {
+        Vector2 screenScale = new(Raylib.GetScreenWidth() / EngineStats.defaultCanvasResolution.X, Raylib.GetScreenHeight() / EngineStats.defaultCanvasResolution.Y);
+        return MathF.Min(screenScale.X, screenScale.Y);
+    }
+
+    /// <summary>
     /// Prints text to the screen
     /// </summary>
     public static void RenderText(string text, Vector2? pos = null, float fontSize = 128f, Font? font = null, float spacing = 2f, Color? color = null)
     {
         Color activeColor = color ?? Color.White;
         Font activeFont = font ?? Assets.tomorrowFont;
+        Vector2 screenScale = new(Raylib.GetScreenWidth() / EngineStats.defaultCanvasResolution.X, Raylib.GetScreenHeight() / EngineStats.defaultCanvasResolution.Y);
+        float uniformScale = MathF.Min(screenScale.X, screenScale.Y);
+        fontSize *= uniformScale;
+        spacing *= uniformScale;
         Vector2 textSize = Raylib.MeasureTextEx(activeFont, text, fontSize, spacing);
-        Vector2 activePos = pos != null ? CentrePosition(textSize, pos) : CentrePosition(textSize);
+        Vector2 activePos = pos != null ? CentrePosition(textSize, pos  * GetUniformScale()) : CentrePosition(textSize);
         Raylib.DrawTextEx(activeFont, text, activePos, fontSize, spacing, activeColor);
     }
 
@@ -61,7 +83,8 @@ public class Renderer
     public static void RenderTexture(Texture2D texture, Vector2? pos = null, float rot = 0f, float scale = 1f, Color? tint = null)
     {
         Color activeColor = tint ?? Color.White;
-        Vector2 activePos = pos != null ? CentrePosition(texture.Dimensions, pos) : CentrePosition(texture.Dimensions);
+        scale *= GetUniformScale();
+        Vector2 activePos = pos != null ? CentrePosition(texture.Dimensions * scale, pos * GetUniformScale()) : CentrePosition(texture.Dimensions);
 
         Raylib.DrawTextureEx(texture, activePos, rot, scale, activeColor);
     }
@@ -71,10 +94,10 @@ public class Renderer
     /// </summary>
     public static void RenderRectangle(Vector2 size, Vector2? pos = null, Color? color = null)
     {
+        Vector2 activeSize = GetUniformSize(size);
         Color activeColor = color ?? Color.White;
-        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
-
-        Raylib.DrawRectangleV(activePos, size, activeColor);
+        Vector2 activePos = pos != null ? CentrePosition(activeSize, pos * GetUniformScale()) : CentrePosition(activeSize);
+        Raylib.DrawRectangleV(activePos, activeSize, activeColor);
     }
 
     /// <summary>
@@ -82,9 +105,10 @@ public class Renderer
     /// </summary>
     public static void RenderSquircle(Vector2 size, Vector2? pos = null, float roundness = 0.25f, int segments = 25, Color? color = null)
     {
-        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
+        Vector2 activeSize = GetUniformSize(size);
+        Vector2 activePos = pos != null ? CentrePosition(activeSize, pos  * GetUniformScale()) : CentrePosition(activeSize);
         Color activeColor = color ?? Color.White;
-        Rectangle rec = new Rectangle(activePos.X, activePos.Y, size.X, size.Y);
+        Rectangle rec = new Rectangle(activePos.X, activePos.Y, activeSize.X, activeSize.Y);
         Raylib.DrawRectangleRounded(rec, roundness, segments, activeColor);
     }
 
@@ -93,8 +117,9 @@ public class Renderer
     /// </summary>
     public static void RenderGradientRectangle(Vector2 size, Color topLeft, Color bottomLeft, Color topRight, Color bottomRight, Vector2? pos = null)
     {
-        Vector2 activePos = pos != null ? CentrePosition(size, pos) : CentrePosition(size);
-        Rectangle rec = new Rectangle(activePos.X, activePos.Y, size.X, size.Y);
+        Vector2 activeSize = GetUniformSize(size);
+        Vector2 activePos = pos != null ? CentrePosition(activeSize, pos  * GetUniformScale()) : CentrePosition(activeSize);
+        Rectangle rec = new Rectangle(activePos.X, activePos.Y, activeSize.X, activeSize.Y);
         Raylib.DrawRectangleGradientEx(rec, topLeft, bottomLeft, topRight, bottomRight);
     }
 
@@ -115,7 +140,7 @@ public class Renderer
                 RenderRectangle(g.size, g.Transform.PositionVector2(), g.color);
                 break;
             case GameRectangleGradient g:
-                RenderGradientRectangle(g.size, g.topLeft, g.bottomLeft, g.topRight, g.bottomRight);
+                RenderGradientRectangle(g.size, g.topLeft, g.bottomLeft, g.topRight, g.bottomRight, g.Transform.PositionVector2());
                 break;
             case GameSquircle g:
                 RenderSquircle(g.size, g.Transform.PositionVector2(), g.roundness, g.segments, g.color);
