@@ -1,12 +1,12 @@
 using System.Numerics;
 
-namespace Engine;
+namespace Engine.Objects;
 
 public class Transform
 {
     public Vector3 position;
-    public float rotation = 0f;
-    public float scale = 1f;
+    public float rotation;
+    public float scale;
 
     public Transform(Vector3? position = null, float? rotation = null, float? scale = null)
     {
@@ -15,7 +15,14 @@ public class Transform
         this.scale = scale ?? 1f;
     }
 
-    public static Transform Default => new Transform(Vector3.Zero, 0f, 1f);
+    public Transform()
+    {
+        position = Vector3.Zero;
+        rotation = 0f;
+        scale = 1f;
+    }
+
+    public static Transform Default => new();
 
     public Vector2 PositionVector2()
     {

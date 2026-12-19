@@ -1,7 +1,9 @@
 using System.Numerics;
 using Raylib_cs;
+using Engine.Objects;
+using Engine.Objects.ObjectTypes;
 
-namespace Engine;
+namespace Engine.Rendering;
 
 public class Renderer
 {
@@ -25,13 +27,18 @@ public class Renderer
             .Where(g => g.isActive)
             .OrderBy(g => g.renderLayer)
             .ThenBy(g => g.Transform.position.Z)
-            .ThenBy(g => Random.Shared.Next())
+            .ThenBy(g => Random.Shared.Next()) // To show z-fighting as flickering, remove for consistent overlap
             .ToList();
+
+        Raylib.BeginDrawing();
+        Raylib.ClearBackground(Color.Black);
 
         foreach (var obj in renderQueue)
         {
             RenderGameObject(obj);
         }
+
+        Raylib.EndDrawing();
     }
 
     /// <summary>
@@ -101,6 +108,17 @@ public class Renderer
     }
 
     /// <summary>
+    /// Prints a circle to the screen
+    /// </summary>
+    public static void RenderCircle(float radius, Vector2? pos = null, Color? color = null)
+    {
+        float activeRadius = radius * GetUniformScale();
+        Color activeColor = color ?? Color.White;
+        Vector2 activePos = pos != null ? CentrePosition(new(0, 0), pos * GetUniformScale()) : CentrePosition(new(radius * 2, radius * 2));
+        Raylib.DrawCircleV(activePos, activeRadius, activeColor);
+    }
+
+    /// <summary>
     /// Prints a squircle to the screen
     /// </summary>
     public static void RenderSquircle(Vector2 size, Vector2? pos = null, float roundness = 0.25f, int segments = 25, Color? color = null)
@@ -135,6 +153,9 @@ public class Renderer
                 break;
             case GameText g:
                 RenderText(g.text, g.Transform.PositionVector2(), g.fontSize, g.font, g.spacing, g.color);
+                break;
+            case GameCircle g:
+                RenderCircle(g.radius, g.Transform.PositionVector2(), g.color);
                 break;
             case GameRectangle g:
                 RenderRectangle(g.size, g.Transform.PositionVector2(), g.color);

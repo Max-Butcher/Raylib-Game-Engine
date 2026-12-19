@@ -1,4 +1,4 @@
-namespace Engine;
+namespace Engine.Objects.ObjectTypes;
 
 public class GameText : GameObject
 {

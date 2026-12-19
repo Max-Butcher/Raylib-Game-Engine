@@ -1,5 +1,7 @@
 ﻿using Raylib_cs;
 using Engine;
+using Engine.Rendering;
+using Engine.Physics;
 
 internal static class GameEngine
 {
@@ -25,31 +27,28 @@ internal static class GameEngine
         /// </summary>
         while (!Raylib.WindowShouldClose())
         {
-            Raylib.BeginDrawing();
-            Raylib.ClearBackground(Color.Black);
-
             Time.UpdateDeltaTime();
 
-            DefaultBehaviour.UpdateAll();
+            Physics.CalculateAndRun();
 
             if (Time.ShouldCallFixedUpdate())
             {
                 DefaultBehaviour.FixedUpdateAll();
             }
 
-            DefaultBehaviour.LateUpdateAll();
-
             if (Time.ShouldCallFixedUpdate())
             {
                 DefaultBehaviour.LateFixedUpdateAll();
             }
 
-            Renderer.RenderAll();
+            DefaultBehaviour.UpdateAll();
 
-            Raylib.EndDrawing();
+            DefaultBehaviour.LateUpdateAll();
+
+            Renderer.RenderAll();
         }
 
-        Raylib.UnloadFont(Assets.tomorrowFont);
+        Assets.UnloadAssets();
         Raylib.CloseWindow();
     }
 }

@@ -1,6 +1,6 @@
 using Raylib_cs;
 
-namespace Engine;
+namespace Engine.Objects.ObjectTypes;
 
 public class GameImage : GameObject
 {
