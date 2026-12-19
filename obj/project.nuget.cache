@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "dgSpecHash": "1Hh7ikMi0jQ=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Max\\Documents\\Work\\Personal\\CodeProjects\\C#\\2DEngine\\2DEngine.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.dotnet.ilcompiler\\10.0.16\\microsoft.dotnet.ilcompiler.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.net.illink.tasks\\10.0.16\\microsoft.net.illink.tasks.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\raylib-cs\\8.1.0\\raylib-cs.8.1.0.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\runtime.win-x64.microsoft.dotnet.ilcompiler\\10.0.16\\runtime.win-x64.microsoft.dotnet.ilcompiler.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\10.0.16\\microsoft.netcore.app.runtime.win-x64.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\10.0.16\\microsoft.windowsdesktop.app.runtime.win-x64.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\10.0.16\\microsoft.aspnetcore.app.runtime.win-x64.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\microsoft.netcore.app.runtime.nativeaot.win-x64\\10.0.16\\microsoft.netcore.app.runtime.nativeaot.win-x64.10.0.16.nupkg.sha512",
+    "C:\\Users\\Max\\.nuget\\packages\\runtime.win-x64.microsoft.dotnet.ilcompiler\\10.0.16\\runtime.win-x64.microsoft.dotnet.ilcompiler.10.0.16.nupkg.sha512"
+  ],
+  "logs": []
+}
