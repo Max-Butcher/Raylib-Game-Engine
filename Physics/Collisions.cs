@@ -3,18 +3,16 @@ using Engine.Physics.ColliderTypes;
 
 namespace Engine.Physics;
 
-public class Collision
+public struct Collision
 {
     public bool didCollide{get;} = false;
-    public Vector2 normal{get;} = Vector2.Zero;
-    public Vector2[] collisionPair{get;} = [];
+    public Vector2 normal{get; private set;} = Vector2.Zero;
     public float magnitude{get;} = 0f;
 
-    public Collision(bool didCollide, Vector2 normal, Vector2[] collisionPair, float magnitude)
+    public Collision(bool didCollide, Vector2 normal, float magnitude)
     {
         this.didCollide = didCollide;
         this.normal = normal;
-        this.collisionPair = collisionPair;
         this.magnitude = magnitude;
     }
 
@@ -22,7 +20,6 @@ public class Collision
     {
         didCollide = false;
         normal = Vector2.Zero;
-        Vector2[] collisionPair = [];
         magnitude = 0f;
     }
 
@@ -31,79 +28,144 @@ public class Collision
 
 public static class Collisions
 {
-    public static Collision GetCollision(CircleCollider collider1, CircleCollider collider2, bool swapColliderOrder = false)
+    /// <summary>
+    /// Treats the collision as <c>collider1</c> hitting <c>collider2</c>, the resulting normal will point towards <c>collider1</c>
+    /// </summary>
+    /// <returns><c>Collision</c></returns>
+    public static Collision GetCollision(object collider1, object collider2)
     {
-        if (swapColliderOrder)
+        switch (collider1, collider2)
         {
-            (collider1, collider2) = (collider2, collider1);
+            case (CircleCollider c1, CircleCollider c2):
+                return GetCollisionCircleCircle(c1, c2);
+            case (AABBCollider c1, AABBCollider c2):
+                return GetCollisionAabbAabb(c1, c2);
+            case (OBBCollider c1, OBBCollider c2):
+                return GetCollisionObbObb(c1, c2);
+            case (CircleCollider c1, AABBCollider c2):
+                return GetCollisionCircleAabb(c1, c2);
+            case (AABBCollider c1, CircleCollider c2):
+                return GetCollisionAabbCircle(c1, c2);
+            case (CircleCollider c1, OBBCollider c2):
+                return GetCollisionCircleObb(c1,c2);
+            case (OBBCollider c1, CircleCollider c2):
+                return GetCollisionObbCircle(c1,c2);
+            case (AABBCollider c1, OBBCollider c2):
+                return GetCollisionAabbObb(c1,c2);
+            case (OBBCollider c1, AABBCollider c2):
+                return GetCollisionObbAabb(c1,c2);
+            default:
+                return Collision.None;
         }
+    }
 
-        float distance = (collider1.centre - collider2.centre).Length();
+    private static Collision GetCollisionCircleCircle(CircleCollider collider1, CircleCollider collider2)
+    {
+        float distance = (collider1.pos - collider2.pos).Length();
         float radiusSum = collider1.radius + collider2.radius;
         if (distance > radiusSum)
         {
             return Collision.None;
         }
 
-        Vector2[] collisionPair = new Vector2[2];
-        if (distance != 0f && distance > MathF.Abs(collider1.radius - collider2.radius))
-        {
-            float a = ((collider1.radius * collider1.radius) - (collider2.radius * collider2.radius) + (distance * distance)) / (distance * 2f);
-            float h = MathF.Sqrt((collider1.radius * collider1.radius) - (a * a));
+        Vector2 collisionNormal = Vector2.Normalize(collider2.pos - collider1.pos);
 
-            Vector2 c = new(
-                (collider1.centre.X + (a * (collider2.centre.X - collider1.centre.X))) / distance,
-                (collider1.centre.Y + (a * (collider2.centre.Y - collider1.centre.Y))) / distance);
-
-            collisionPair[0] = new(
-                c.X + h * (collider2.centre.Y - collider1.centre.Y) / distance,
-                c.Y - h * (collider2.centre.Y - collider1.centre.Y) / distance
-            );
-
-            collisionPair[1] = new(
-                c.X - h * (collider2.centre.Y - collider1.centre.Y) / distance,
-                c.Y + h * (collider2.centre.Y - collider1.centre.Y) / distance
-            );
-        }
-
-        Vector2 collisionNormal = Vector2.Zero;
         float magnitude = radiusSum - distance;
 
-        return new Collision(true, collisionNormal, collisionPair, magnitude);
+        return new(true, collisionNormal, magnitude);
     }
 
-    public static Collision GetCollision(AABBCollider collider1, AABBCollider collider2, bool swapColliderOrder = false)
+    private static Collision GetCollisionAabbAabb(AABBCollider collider1, AABBCollider collider2)
     {
-        if (swapColliderOrder)
+        float distance = (collider1.pos - collider2.pos).Length();
+        Box c1 = AABBSides(collider1);
+        Box c2 = AABBSides(collider2);
+
+        if (!(c1.left <= c2.right && c1.right >= c2.left && c1.bottom <= c2.top && c1.top >= c2.bottom))
         {
-            (collider1, collider2) = (collider2, collider1);
+            return Collision.None;
+        }
+        
+        float magnitudeX = MathF.Min(c1.right, c2.right) - MathF.Max(c1.left, c2.left);
+        float magnitudeY = MathF.Min(c1.top, c2.top) - MathF.Max(c1.bottom, c2.bottom);
+
+        if (magnitudeY >= magnitudeX)
+        {
+            float distanceY = collider1.pos.Y - collider2.pos.Y;
+            Vector2 collisionNormal = distanceY >= 0f ? Vector2.UnitY : -Vector2.UnitY;
+            return new(true, collisionNormal, magnitudeY);
+        }
+        else
+        {
+            float distanceX = collider1.pos.X - collider2.pos.X;
+            Vector2 collisionNormal = distanceX >= 0f ? Vector2.UnitX : -Vector2.UnitX;
+            return new(true, collisionNormal, magnitudeY);
+        }
+    }
+
+    private static Collision GetCollisionObbObb(OBBCollider collider1, OBBCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionCircleAabb(CircleCollider collider1, AABBCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionAabbCircle(AABBCollider collider1, CircleCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionCircleObb(CircleCollider collider1, OBBCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionObbCircle(OBBCollider collider1, CircleCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionAabbObb(AABBCollider collider1, OBBCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private static Collision GetCollisionObbAabb(OBBCollider collider1, AABBCollider collider2)
+    {
+        return Collision.None;
+    }
+
+    private struct Box
+    {
+        public float left, right, bottom, top;
+
+        public Box()
+        {
+            left = 0f;
+            right = 0f;
+            bottom = 0f;
+            top = 0f;
         }
 
-        return Collision.None;
-    }
-
-    public static Collision GetCollision(OBBCollider collider1, OBBCollider collider2, bool swapColliderOrder = false)
-    {
-        if (swapColliderOrder)
+        public Box(float left, float right, float bottom, float top)
         {
-            (collider1, collider2) = (collider2, collider1);
+            this.left = left;
+            this.right = right;
+            this.bottom = bottom;
+            this.top = top;
         }
-
-        return Collision.None;
     }
 
-    public static Collision GetCollision(CircleCollider circleCollider, AABBCollider aabbCollider, bool swapColliderOrder = false)
+    private static Box AABBSides(AABBCollider c)
     {
-        return Collision.None;
-    }
+        float left = c.pos.X - c.halfSize.X;
+        float right = c.pos.X + c.halfSize.X;
+        float bottom = c.pos.Y - c.halfSize.Y;
+        float top = c.pos.Y + c.halfSize.Y;
 
-    public static Collision GetCollision(CircleCollider circleCollider, OBBCollider obbCollider, bool swapColliderOrder = false)
-    {
-        return Collision.None;
-    }
-
-    public static Collision GetCollision(AABBCollider aabbCollider, OBBCollider obbCollider, bool swapColliderOrder = false)
-    {
-        return Collision.None;
+        return new(left, right, bottom, top);
     }
 }

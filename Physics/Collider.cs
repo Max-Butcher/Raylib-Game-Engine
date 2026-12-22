@@ -1,13 +1,16 @@
+using System.Numerics;
+
 namespace Engine.Physics;
 
 public abstract class Collider
 {
-    public abstract ColliderType colliderType{get; set;}
-}
+    public DefaultBehaviour gameObject{get; set;}
+    public Vector2 offset {get; set;} = Vector2.Zero;
+    public Vector2 centre {get => gameObject.transform.position + offset;}
+    public Vector2 pos {get => centre + offset;}
 
-public enum ColliderType
-{
-    AABB = 0,
-    Circle = 1,
-    OBB = 2
+    public Collider(DefaultBehaviour gameObject)
+    {
+        this.gameObject = gameObject;
+    }
 }

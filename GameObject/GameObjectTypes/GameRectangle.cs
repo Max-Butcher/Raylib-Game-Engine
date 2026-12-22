@@ -1,16 +1,16 @@
+using Engine.Physics.ColliderTypes;
 using Raylib_cs;
 using System.Numerics;
 
 namespace Engine.Objects.ObjectTypes;
 
-public class GameRectangle : GameObject
+public abstract  class GameRectangle : DefaultBehaviour
 {
-    public Vector2 size;
-    public Color color;
+    public virtual Vector2 size{get; set;}
+    public virtual Color color{get; set;}
 
-    public GameRectangle(Vector2? size = null, Color? color = null)
+    protected GameRectangle()
     {
-        this.size = size ?? Vector2.One;
-        this.color = color ?? Color.White;
+        colliders ??= new([new AABBCollider(this, size / 2f)]);
     }
 }

@@ -1,15 +1,15 @@
+using Engine.Physics.ColliderTypes;
 using Raylib_cs;
 
 namespace Engine.Objects.ObjectTypes;
 
-public class GameImage : GameObject
+public abstract class GameImage : DefaultBehaviour
 {
-    public Texture2D image;
-    public Color tint;
+    public virtual Texture2D image{get; set;}
+    public virtual Color tint{get; set;}
 
-    public GameImage(string imagePath, Color? tint = null)
+    protected GameImage()
     {
-        image = Raylib.LoadTexture(imagePath);
-        this.tint = tint ?? Color.White;
+        colliders ??= new([new OBBCollider(this, image.Dimensions * transform.scale)]);
     }
 }

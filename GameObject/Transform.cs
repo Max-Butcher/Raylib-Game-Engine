@@ -4,28 +4,16 @@ namespace Engine.Objects;
 
 public class Transform
 {
-    public Vector3 position;
+    public DefaultBehaviour gameObject;
+    public Vector2 position;
     public float rotation;
     public float scale;
 
-    public Transform(Vector3? position = null, float? rotation = null, float? scale = null)
+    public Transform(DefaultBehaviour gameObject, Vector2? position = null, float? rotation = null, float? scale = null)
     {
-        this.position = position ?? Vector3.Zero;
+        this.gameObject = gameObject;
+        this.position = position ?? Vector2.Zero;
         this.rotation = rotation ?? 0f;
         this.scale = scale ?? 1f;
-    }
-
-    public Transform()
-    {
-        position = Vector3.Zero;
-        rotation = 0f;
-        scale = 1f;
-    }
-
-    public static Transform Default => new();
-
-    public Vector2 PositionVector2()
-    {
-        return new Vector2(position.X, position.Y);
     }
 }

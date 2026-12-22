@@ -4,21 +4,13 @@ namespace Engine.Physics.ColliderTypes;
 
 public class CircleCollider : Collider
 {
-    public override ColliderType colliderType {get; set;} = ColliderType.Circle;
-    public Vector2 centre;
     public float radius;
 
-    public CircleCollider(Vector2 centre, float radius)
+    public CircleCollider(DefaultBehaviour gameObject, float radius = 100f, Vector2? offset = null)
+        : base(gameObject)
     {
-        this.centre = centre;
+        this.gameObject = gameObject;
         this.radius = radius;
+        this.offset = offset ?? Vector2.Zero;
     }
-
-    public CircleCollider()
-    {
-        centre = Vector2.Zero;
-        radius = 0;
-    }
-
-    public static CircleCollider Zero = new();
 }

@@ -1,19 +1,18 @@
+using Engine.Physics.ColliderTypes;
+
 namespace Engine.Objects.ObjectTypes;
 
-public class GameText : GameObject
+public abstract class GameText : DefaultBehaviour
 {
-    public string text;
-    public float fontSize;
-    public Raylib_cs.Font font;
-    public float spacing;
-    public Raylib_cs.Color color;
+    public virtual string text{get; set;}
+    public virtual float fontSize{get; set;}
+    public virtual Raylib_cs.Font font{get; set;}
+    public virtual float spacing{get; set;}
+    public virtual Raylib_cs.Color color{get; set;}
 
-    public GameText(string text, float fontSize = 128f, Raylib_cs.Font? font = null, float spacing = 2f, Raylib_cs.Color? color = null)
+    private GameText()
     {
-        this.text = text;
-        this.fontSize = fontSize;
-        this.font = font ?? Assets.tomorrowFont;
-        this.spacing = spacing;
-        this.color = color ?? Raylib_cs.Color.White;
+        text ??= "";
+        colliders ??= new([new AABBCollider(this, Raylib_cs.Raylib.MeasureTextEx(font, text, fontSize, spacing))]);
     }
 }

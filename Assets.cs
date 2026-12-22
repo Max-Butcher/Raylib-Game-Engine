@@ -1,41 +1,52 @@
 using Raylib_cs;
-using System.Numerics;
-using Engine.Rendering;
-using Engine.Objects.ObjectTypes;
-using Engine.Physics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Engine;
 
 public static class Assets
 {
-    public static void UnloadAssets()
-    {
-        Raylib.UnloadFont(tomorrowFont);
-    }
-
-    private static string GetAssetFilePath(string ExplorerFilePath)
-    {
-        return Path.Combine(Environment.CurrentDirectory, ExplorerFilePath);
-    }
-
     public static Font tomorrowFont = Raylib.LoadFontEx(GetAssetFilePath("Assets/Tomorrow-Bold.ttf"), 1024, null, 0);
 
+    [RequiresUnreferencedCode("Scans an assembly dynamically for DefaultBehaviour subclasses")]
     public static void LoadAssets()
     {
         Raylib.GenTextureMipmaps(ref tomorrowFont.Texture);
         Raylib.SetTextureFilter(tomorrowFont.Texture, TextureFilter.Bilinear);
 
-        GameRectangleGradient backgroundGradient = new(new Vector2(1920,1080), Color.Red, Color.Orange, Color.Green, Color.Blue);
-        backgroundGradient.renderLayer = Renderer.RenderLayer.Background;
+        Type[] types = typeof(DefaultBehaviour).Assembly.GetTypes();
 
-        GameRectangle rectangle = new(new Vector2(400, 400), Color.Blue);
-        rectangle.Transform.position = new(-400, -200, 1);
+        foreach (Type type in types)
+        {
+            if (!IsGameObjectToLoad(type))
+            {
+                continue;
+            }
+            Activator.CreateInstance(type);
+        }
+    }
 
-        GameImage gameImage = new(GetAssetFilePath("Assets/TempLogo.png"));
-        gameImage.Transform.position = new(300, 300, 2);
-        gameImage.Transform.scale = 0.25f;
+    public static void UnloadAssets()
+    {
+        Raylib.UnloadFont(tomorrowFont);
+    }
 
-        GameText gameText = new("Hello World");
-        gameText.renderLayer = Renderer.RenderLayer.UI;
+    /// <summary>
+    /// Returns the full asset file path of a asset in the project
+    /// <para>e.g. Assets/Image1.png -> C:Users/./././Project/Assets/Image1.png</para>
+    /// </summary>
+    private static string GetAssetFilePath(string ExplorerFilePath)
+    {
+        return Path.Combine(Environment.CurrentDirectory, ExplorerFilePath);
+    }
+
+    private static bool IsGameObjectToLoad([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type)
+    {
+        bool hasParameterlessConstructor = type.GetConstructor(Type.EmptyTypes) is not null;
+
+        return type.IsClass
+            && !type.IsAbstract
+            && !type.IsGenericTypeDefinition
+            && type.IsSubclassOf(typeof(DefaultBehaviour))
+            && hasParameterlessConstructor;
     }
 }

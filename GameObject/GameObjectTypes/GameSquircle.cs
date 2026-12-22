@@ -1,20 +1,18 @@
+using Engine.Physics.ColliderTypes;
 using Raylib_cs;
 using System.Numerics;
 
 namespace Engine.Objects.ObjectTypes;
 
-public class GameSquircle : GameObject
+public abstract class GameSquircle : DefaultBehaviour
 {
-    public Vector2 size;
-    public float roundness;
-    public int segments;
-    public Color color;
+    public virtual Vector2 size{get; set;}
+    public virtual float roundness{get; set;}
+    public virtual int segments{get; set;}
+    public virtual Color color{get; set;}
 
-    public GameSquircle(Vector2? size = null, float roundness = 0.25f, int segments = 25, Color? color = null)
+    protected GameSquircle()
     {
-        this.size = size ?? Vector2.One;
-        this.roundness = roundness;
-        this.segments = segments;
-        this.color = color ?? Color.White;
+        colliders ??= new([new AABBCollider(this, size / 2f)]);
     }
 }

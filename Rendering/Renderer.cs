@@ -22,11 +22,11 @@ public class Renderer
     /// </summary>
     public static void RenderAll()
     {
-        List<GameObject> renderQueue = DefaultBehaviour.allDefaultBehaviourObjs
-            .OfType<GameObject>()
+        List<DefaultBehaviour> renderQueue = DefaultBehaviour.allDefaultBehaviourObjs
+            .OfType<DefaultBehaviour>()
             .Where(g => g.isActive)
             .OrderBy(g => g.renderLayer)
-            .ThenBy(g => g.Transform.position.Z)
+            .ThenBy(g => g.renderPriority)
             .ThenBy(g => Random.Shared.Next()) // To show z-fighting as flickering, remove for consistent overlap
             .ToList();
 
@@ -47,7 +47,7 @@ public class Renderer
     private static Vector2 CentrePosition(Vector2 size, Vector2? pos = null)
     {
         Vector2 activePos = pos ?? Vector2.Zero;
-        return new Vector2(Raylib.GetScreenCenter().X - (size.X / 2f) + activePos.X, Raylib.GetScreenCenter().Y - (size.Y / 2) + activePos.Y);
+        return new Vector2(Raylib.GetScreenCenter().X - (size.X / 2f) + activePos.X, Raylib.GetScreenCenter().Y - (size.Y / 2) - activePos.Y); // - activePos.Y so up is positive
     }
 
     /// <summary>
@@ -144,27 +144,27 @@ public class Renderer
     /// <summary>
     /// Renders a <c>GameObject</c> to the screen based on its type
     /// </summary>
-    public static void RenderGameObject(GameObject gameObject)
+    public static void RenderGameObject(object gameObject)
     {
         switch (gameObject)
         {
             case GameImage g:
-                RenderTexture(g.image, g.Transform.PositionVector2(), g.Transform.rotation, g.Transform.scale, g.tint);
+                RenderTexture(g.image, g.transform.position, g.transform.rotation, g.transform.scale, g.tint);
                 break;
             case GameText g:
-                RenderText(g.text, g.Transform.PositionVector2(), g.fontSize, g.font, g.spacing, g.color);
+                RenderText(g.text, g.transform.position, g.fontSize, g.font, g.spacing, g.color);
                 break;
             case GameCircle g:
-                RenderCircle(g.radius, g.Transform.PositionVector2(), g.color);
+                RenderCircle(g.radius, g.transform.position, g.color);
                 break;
             case GameRectangle g:
-                RenderRectangle(g.size, g.Transform.PositionVector2(), g.color);
+                RenderRectangle(g.size, g.transform.position, g.color);
                 break;
             case GameRectangleGradient g:
-                RenderGradientRectangle(g.size, g.topLeft, g.bottomLeft, g.topRight, g.bottomRight, g.Transform.PositionVector2());
+                RenderGradientRectangle(g.size, g.topLeft, g.bottomLeft, g.topRight, g.bottomRight, g.transform.position);
                 break;
             case GameSquircle g:
-                RenderSquircle(g.size, g.Transform.PositionVector2(), g.roundness, g.segments, g.color);
+                RenderSquircle(g.size, g.transform.position, g.roundness, g.segments, g.color);
                 break;
         }
     }

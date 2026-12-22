@@ -1,11 +1,10 @@
 using System.Numerics;
-using Engine.Physics.ColliderTypes;
 
 namespace Engine.Physics;
 
 public class Rigidbody
 {
-    public Collider collider = AABBCollider.Zero;
+    public DefaultBehaviour gameObject {get; set;}
     public bool usePhysics;
     public bool useGravity;
     public bool isKinematic;
@@ -18,12 +17,12 @@ public class Rigidbody
 
     public Rigidbody
     (
-        Collider? collider = null, bool usePhysics = false, bool useGravity = false, bool isKinematic = false,
+        DefaultBehaviour gameObject, bool usePhysics = false, bool useGravity = false, bool isKinematic = false,
         float mass = 1f, UInt16 includeLayers = 0b0000000000001110, Vector3? linearVelocity = null,
         float linearDamping = 0f, Vector3? angularVelocity = null, float angularDamping = 0f
     )
     {
-        this.collider = collider ?? AABBCollider.Zero;
+        this.gameObject = gameObject;
         this.usePhysics = usePhysics;
         this.useGravity = useGravity;
         this.isKinematic = isKinematic;
@@ -35,22 +34,6 @@ public class Rigidbody
         this.angularDamping = angularDamping;
     }
 
-    public Rigidbody()
-    {
-        collider = AABBCollider.Zero;
-        usePhysics = false;
-        useGravity = false;
-        isKinematic = false;
-        mass = 1f;
-        includeLayers = 0b0000000000001110;
-        linearVelocity = Vector3.Zero;
-        linearDamping = 0f;
-        angularVelocity = Vector3.Zero;
-        angularDamping = 0f;
-    }
-
-    public static Rigidbody Default => new();
-
     public void AddForce()
     {
         
@@ -60,8 +43,4 @@ public class Rigidbody
     {
         
     }
-
-    protected virtual void OnCollisionEnter(){}
-    protected virtual void OnCollisionExit(){}
-    protected virtual void OnCollisionStay(){}
 }

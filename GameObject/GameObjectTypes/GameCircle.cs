@@ -1,18 +1,16 @@
+using Engine.Physics;
 using Engine.Physics.ColliderTypes;
 using Raylib_cs;
 
 namespace Engine.Objects.ObjectTypes;
 
-public class GameCircle : GameObject
+public abstract class GameCircle : DefaultBehaviour
 {
-    public float radius;
-    public Color color;
+    public virtual float radius{get; set;} = 100f;
+    public virtual Color color{get; set;} = Color.White;
 
-    public GameCircle(float radius = 0f, Color? color = null)
+    protected GameCircle()
     {
-        this.radius = radius;
-        this.color = color ?? Color.White;
-
-        Rigidbody.collider = new CircleCollider();
+        colliders ??= new([new CircleCollider(this, radius)]);
     }
 }

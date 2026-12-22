@@ -2,17 +2,19 @@
 using Engine;
 using Engine.Rendering;
 using Engine.Physics;
+using System.Diagnostics.CodeAnalysis;
 
 internal static class GameEngine
 {
     [STAThread]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "LoadAssets dynamically scans for DefaultBehaviour subclasses, which is required for this application.")]
     public static void Main()
     {
         /// <summary>
         /// Sets the window to fullscreen and initializes it with the title "Game"
         /// </summary>
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(960, 540, "Game");
+        Raylib.InitWindow(980, 720, "Game");
 
         while (!Raylib.IsWindowReady()){};
 
