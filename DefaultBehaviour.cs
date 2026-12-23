@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Engine.Objects;
+using Engine.Objects.ObjectTypes;
 using Engine.Physics;
 using Engine.Rendering;
 
@@ -19,8 +22,8 @@ public abstract class DefaultBehaviour
         }
     } = true;
 
-    public virtual Renderer.RenderLayer renderLayer {get; set;}
-    public virtual int renderPriority {get; set;}
+    public virtual Renderer.RenderLayer renderLayer {get; set;} = Renderer.RenderLayer.Default;
+    public virtual int renderPriority {get; set;} = 0;
     public virtual Transform transform
     {
         get;
@@ -40,12 +43,6 @@ public abstract class DefaultBehaviour
         }
     }
     public virtual List<Collider> colliders {get; set;}
-    
-
-    /// <summary>
-    /// List of all active objects using <c>DefaultBehaviour</c>
-    /// </summary>
-    public static List<DefaultBehaviour> allDefaultBehaviourObjs = new();
 
     public DefaultBehaviour()
     {
@@ -101,6 +98,9 @@ public abstract class DefaultBehaviour
     /// </summary>
     protected virtual void LateFixedUpdate(){}
 
+
+    #region Static
+
     /// <summary>
     /// Calls <c>Start()</c> for all active objects using <c>DefaultBehaviour</c>
     /// </summary>
@@ -155,4 +155,46 @@ public abstract class DefaultBehaviour
             obj.LateFixedUpdate();
         }
     }
+
+    /// <summary>
+    /// List of all active objects using <c>DefaultBehaviour</c>
+    /// </summary>
+    public static readonly ObservableCollection<DefaultBehaviour> allDefaultBehaviourObjs = new();
+
+    /// <summary>
+    /// Adds a listener to <c>allDefaultBehaviourObjs</c> to update game object lists when changed
+    /// </summary>
+    public static void InitCollection()
+    {
+        allDefaultBehaviourObjs.CollectionChanged -= OnCollectionChanged;
+        allDefaultBehaviourObjs.CollectionChanged += OnCollectionChanged;
+        RefreshLists();
+    }
+
+    private static void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshLists();
+
+    private static void RefreshLists()
+    {
+        allGameCircles = GetDefaultBehavioursOfType<GameCircle>();
+        allGameImages = GetDefaultBehavioursOfType<GameImage>();
+        allGameRectangles = GetDefaultBehavioursOfType<GameRectangle>();
+        allGameRectangleGradients = GetDefaultBehavioursOfType<GameRectangleGradient>();
+        allGameSquircles = GetDefaultBehavioursOfType<GameSquircle>();
+        allGameTexts = GetDefaultBehavioursOfType<GameText>();
+    }
+
+    public static IReadOnlyList<GameCircle> allGameCircles {get; private set;} = new List<GameCircle>();
+    public static IReadOnlyList<GameImage> allGameImages = new List<GameImage>();
+    public static IReadOnlyList<GameRectangle> allGameRectangles = new List<GameRectangle>();
+    public static IReadOnlyList<GameRectangleGradient> allGameRectangleGradients = new List<GameRectangleGradient>();
+    public static IReadOnlyList<GameSquircle> allGameSquircles = new List<GameSquircle>();
+    public static IReadOnlyList<GameText> allGameTexts = new List<GameText>();
+
+    /// <summary>
+    /// Returns all instances of type <c>T</c> in <c>allDefaultBehaviourObjs</c>
+    /// </summary>
+    public static List<T> GetDefaultBehavioursOfType<T>()
+        where T : DefaultBehaviour => allDefaultBehaviourObjs.OfType<T>().ToList();
+
+    #endregion
 }

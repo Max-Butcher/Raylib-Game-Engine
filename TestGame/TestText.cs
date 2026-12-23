@@ -1,6 +1,8 @@
+using Engine;
 using Engine.Objects.ObjectTypes;
 using Engine.Physics;
 using Engine.Rendering;
+using Raylib_cs;
 
 public class TestText : GameText
 {
@@ -9,16 +11,12 @@ public class TestText : GameText
     public override Renderer.RenderLayer renderLayer {get; set;} = Renderer.RenderLayer.UI;
 
     protected override void Update()
-    {
-        List<GameImage> images = allDefaultBehaviourObjs
-            .OfType<GameImage>()
-            .ToList();
-        
-        if (images.Count >= 2 &&
-            images[0].colliders is { Count: > 0 } colliders0 &&
-            images[1].colliders is { Count: > 0 } colliders1)
+    {       
+        if (allGameCircles.Count > 0 && allGameRectangles.Count > 0)
         {
-            Collision collision = Collisions.GetCollision(colliders0[0], colliders1[0]);
+            Collider c1 = allGameCircles[0].colliders[0];
+            Collider c2 = allGameRectangles[0].colliders[0];
+            Collision collision = Collisions.GetCollision(c1, c2);
             if (collision.didCollide)
             {
                 text = "Did Collide";

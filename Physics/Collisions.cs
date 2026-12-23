@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Numerics;
 using Engine.Physics.ColliderTypes;
 
@@ -24,7 +23,7 @@ public struct Collision
         magnitude = 0f;
     }
 
-    public static Collision None = new();
+    public static readonly Collision None = new();
 }
 
 public static class Collisions
@@ -51,15 +50,15 @@ public static class Collisions
             case (CircleCollider c1, AABBCollider c2):
                 return GetCollisionCircleAabb(c1, c2);
             case (AABBCollider c1, CircleCollider c2):
-                return GetCollisionAabbCircle(c1, c2);
+                return GetCollisionCircleAabb(c2, c1, true);
             case (CircleCollider c1, OBBCollider c2):
                 return GetCollisionCircleObb(c1,c2);
             case (OBBCollider c1, CircleCollider c2):
-                return GetCollisionObbCircle(c1,c2);
+                return GetCollisionCircleObb(c2,c1, true);
             case (AABBCollider c1, OBBCollider c2):
                 return GetCollisionAabbObb(c1,c2);
             case (OBBCollider c1, AABBCollider c2):
-                return GetCollisionObbAabb(c1,c2);
+                return GetCollisionAabbObb(c2,c1, true);
             default:
                 return Collision.None;
         }
@@ -67,14 +66,17 @@ public static class Collisions
 
     private static Collision GetCollisionCircleCircle(CircleCollider collider1, CircleCollider collider2)
     {
-        float distance = (collider1.centre - collider2.centre).Length();
+        Vector2 diff = collider1.centre - collider2.centre;
+        float distance = diff.LengthSquared();
         float radiusSum = collider1.radius + collider2.radius;
-        if (distance > radiusSum)
+        if (distance > radiusSum * radiusSum)
         {
             return Collision.None;
         }
 
-        Vector2 collisionNormal = Vector2.Normalize(collider2.centre - collider1.centre);
+        distance = MathF.Sqrt(distance);
+
+        Vector2 collisionNormal = distance > 1e-5f ? diff / distance : Vector2.UnitY;
 
         float magnitude = radiusSum - distance;
 
@@ -83,7 +85,6 @@ public static class Collisions
 
     private static Collision GetCollisionAabbAabb(AABBCollider collider1, AABBCollider collider2)
     {
-        float distance = (collider1.centre - collider2.centre).Length();
         Box c1 = AABBSides(collider1);
         Box c2 = AABBSides(collider2);
 
@@ -95,7 +96,7 @@ public static class Collisions
         float magnitudeX = MathF.Min(c1.right, c2.right) - MathF.Max(c1.left, c2.left);
         float magnitudeY = MathF.Min(c1.top, c2.top) - MathF.Max(c1.bottom, c2.bottom);
 
-        if (magnitudeY >= magnitudeX)
+        if (magnitudeY < magnitudeX)
         {
             float distanceY = collider1.centre.Y - collider2.centre.Y;
             Vector2 collisionNormal = distanceY >= 0f ? Vector2.UnitY : -Vector2.UnitY;
@@ -119,22 +120,32 @@ public static class Collisions
         float magnitude = float.PositiveInfinity;
         Vector2 collisionNormal = Vector2.Zero;
 
-        if (!TestObbObbAxis(c1X, diff, collider1, c1X, c1Y, collider2, c2X, c2Y, ref magnitude, ref collisionNormal))
-        {
-            return Collision.None;
-        }
-        if (!TestObbObbAxis(c1Y, diff, collider1, c1X, c1Y, collider2, c2X, c2Y, ref magnitude, ref collisionNormal))
-        {
-            return Collision.None;
-        }
+        ReadOnlySpan<Vector2> axes = [c1X, c1Y, c2X, c2Y];
 
-        if (!TestObbObbAxis(c2X, diff, collider1, c1X, c1Y, collider2, c2X, c2Y, ref magnitude, ref collisionNormal))
+        foreach (Vector2 axis in axes)
         {
-            return Collision.None;
-        }
-        if (!TestObbObbAxis(c2Y, diff, collider1, c1X, c1Y, collider2, c2X, c2Y, ref magnitude, ref collisionNormal))
-        {
-            return Collision.None;
+            float distance = MathF.Abs(Vector2.Dot(diff, axis));
+
+            float c1Radius =
+                collider1.halfSize.X * MathF.Abs(Vector2.Dot(c1X, axis)) +
+                collider1.halfSize.Y * MathF.Abs(Vector2.Dot(c1Y, axis));
+
+            float c2Radius =
+                collider2.halfSize.X * MathF.Abs(Vector2.Dot(c2X, axis)) +
+                collider2.halfSize.Y * MathF.Abs(Vector2.Dot(c2Y, axis));
+
+            float overlap = c1Radius + c2Radius - distance;
+
+            if (overlap < 0f)
+            {
+                return Collision.None;
+            }
+
+            if (overlap < magnitude)
+            {
+                magnitude = overlap;
+                collisionNormal = axis;
+            }
         }
 
         if (Vector2.Dot(diff, collisionNormal) > 0f)
@@ -145,35 +156,171 @@ public static class Collisions
         return new Collision(true, collisionNormal, magnitude);
     }
 
-    private static Collision GetCollisionCircleAabb(CircleCollider collider1, AABBCollider collider2)
+    private static Collision GetCollisionCircleAabb(CircleCollider collider1, AABBCollider collider2, bool reverseOrder = false)
     {
-        return Collision.None;
+        Vector2 circleCentre = collider1.centre;
+        Vector2 aabbCentre = collider2.centre;
+        Box aabbSides = AABBSides(collider2);
+
+        Vector2 aabbClosestPoint = new(
+            Math.Clamp(circleCentre.X, aabbSides.left, aabbSides.right),
+            Math.Clamp(circleCentre.Y, aabbSides.bottom, aabbSides.top)
+        );
+
+        Vector2 diff = collider1.centre - aabbClosestPoint;
+        float distSq = diff.LengthSquared();
+
+        if (distSq > collider1.radius * collider1.radius)
+        {
+            return Collision.None;
+        }
+
+        Vector2 collisionNormal;
+        float magnitude;
+
+        if (distSq > 0)
+        {
+            float dist = MathF.Sqrt(distSq);
+            collisionNormal = diff / dist;
+            magnitude = collider1.radius - dist;
+        }
+        else
+        {
+            float magnitudeX = collider2.halfSize.X - MathF.Abs(circleCentre.X - aabbCentre.X);
+            float magnitudeY = collider2.halfSize.Y - MathF.Abs(circleCentre.Y - aabbCentre.Y);
+
+            if (magnitudeY < magnitudeX)
+            {
+                float dirY = (circleCentre.Y - aabbCentre.Y) >= 0f ? 1f : -1f;
+                collisionNormal = new(0f, dirY);
+                magnitude = magnitudeY;
+            }
+            else
+            {
+                float dirX = (circleCentre.X - aabbCentre.X) >= 0f ? 1f : -1f;
+                collisionNormal = new(dirX, 0f);
+                magnitude = magnitudeX;
+            }
+        }
+
+        if (reverseOrder)
+        {
+            collisionNormal = -collisionNormal;
+        }
+
+        return new(true, collisionNormal, magnitude);
     }
 
-    private static Collision GetCollisionAabbCircle(AABBCollider collider1, CircleCollider collider2)
+    private static Collision GetCollisionCircleObb(CircleCollider collider1, OBBCollider collider2, bool reverseOrder = false)
     {
-        return Collision.None;
+        GetAxesOBB(collider2, out Vector2 right, out Vector2 up);
+        Vector2 diff = collider1.centre - collider2.centre;
+        Vector2 localCircle = new(Vector2.Dot(diff, right), Vector2.Dot(diff, up));
+
+        Vector2 obbClosestPoint = new(
+            Math.Clamp(localCircle.X, -collider2.halfSize.X, collider2.halfSize.X),
+            Math.Clamp(localCircle.Y, -collider2.halfSize.Y, collider2.halfSize.Y)
+        );
+
+        Vector2 localDiff = localCircle - obbClosestPoint;
+        float distSq = localDiff.LengthSquared();
+
+        if (distSq > collider1.radius * collider1.radius)
+        {
+            return Collision.None;
+        }
+
+        Vector2 localNormal;
+        float magnitude;
+
+        if (distSq > 0f)
+        {
+            float dist = MathF.Sqrt(distSq);
+            localNormal = localDiff / dist;
+            magnitude = collider1.radius - dist;
+        }
+        else
+        {
+            float magnitudeX = collider2.halfSize.X - MathF.Abs(localCircle.X);
+            float magnitudeY = collider2.halfSize.Y - MathF.Abs(localCircle.Y);
+
+            if (magnitudeY < magnitudeX)
+            {
+                float dirY = localCircle.Y >= 0f ? 1f : -1f;
+                localNormal = new(0f, dirY);
+                magnitude = magnitudeY;
+            }
+            else
+            {
+                float dirX = localCircle.X >= 0f ? 1f : -1f;
+                localNormal = new(dirX, 0f);
+                magnitude = magnitudeX;
+            }
+        }
+
+        Vector2 collisionNormal = (right * localNormal.X) + (up * localNormal.Y);
+
+        if (reverseOrder)
+        {
+            collisionNormal = -collisionNormal;
+        }
+
+        return new(true, collisionNormal, magnitude);
     }
 
-    private static Collision GetCollisionCircleObb(CircleCollider collider1, OBBCollider collider2)
+    private static Collision GetCollisionAabbObb(AABBCollider collider1, OBBCollider collider2, bool reverseOrder = false)
     {
-        return Collision.None;
+        Vector2 diff = collider2.centre - collider1.centre;
+
+        Vector2 aabbX = Vector2.UnitX;
+        Vector2 aabbY = Vector2.UnitY;
+
+        GetAxesOBB(collider2, out Vector2 obbX, out Vector2 obbY);
+
+        ReadOnlySpan<Vector2> axes = [aabbX, aabbY, obbX, obbY];
+
+        float magnitude = float.PositiveInfinity;
+        Vector2 collisionNormal = Vector2.Zero;
+
+        foreach (Vector2 axis in axes)
+        {
+            float distance = MathF.Abs(Vector2.Dot(diff, axis));
+
+            float aabbRadius =
+                collider1.halfSize.X * MathF.Abs(Vector2.Dot(aabbX, axis)) +
+                collider1.halfSize.Y * MathF.Abs(Vector2.Dot(aabbY, axis));
+
+            float obbRadius =
+                collider2.halfSize.X * MathF.Abs(Vector2.Dot(obbX, axis)) +
+                collider2.halfSize.Y * MathF.Abs(Vector2.Dot(obbY, axis));
+
+            float overlap = aabbRadius + obbRadius - distance;
+
+            if (overlap < 0f)
+            {
+                return Collision.None;
+            }
+
+            if (overlap < magnitude)
+            {
+                magnitude = overlap;
+                collisionNormal = axis;
+            }
+        }
+
+        if (Vector2.Dot(diff, collisionNormal) > 0f)
+        {
+            collisionNormal = -collisionNormal;
+        }
+
+        if (reverseOrder)
+        {
+            collisionNormal = -collisionNormal;
+        }
+
+        return new(true, collisionNormal, magnitude);
     }
 
-    private static Collision GetCollisionObbCircle(OBBCollider collider1, CircleCollider collider2)
-    {
-        return Collision.None;
-    }
-
-    private static Collision GetCollisionAabbObb(AABBCollider collider1, OBBCollider collider2)
-    {
-        return Collision.None;
-    }
-
-    private static Collision GetCollisionObbAabb(OBBCollider collider1, AABBCollider collider2)
-    {
-        return Collision.None;
-    }
 
     private struct Box
     {
@@ -212,39 +359,5 @@ public static class Collisions
         float sin = MathF.Sin(float.DegreesToRadians(c.gameObject.transform.rotation));
         right = new(cos, sin);
         up = new(-sin, cos);
-    }
-
-    public static bool TestObbObbAxis
-    (
-        Vector2 axis, Vector2 diff,
-        OBBCollider c1, Vector2 c1AxisX, Vector2 c1AxisY,
-        OBBCollider c2, Vector2 c2AxisX, Vector2 c2AxisY,
-        ref float magnitude, ref Vector2 smallestAxis
-    )
-    {
-        float distance = MathF.Abs(Vector2.Dot(diff, axis));
-
-        float c1Radius =
-            c1.halfSize.X * MathF.Abs(Vector2.Dot(c1AxisX, axis)) +
-            c1.halfSize.Y * MathF.Abs(Vector2.Dot(c1AxisY, axis));
-
-        float c2Radius =
-            c2.halfSize.X * MathF.Abs(Vector2.Dot(c2AxisX, axis)) +
-            c2.halfSize.Y * MathF.Abs(Vector2.Dot(c2AxisY, axis));
-
-        float overlap = (c1Radius + c2Radius) - distance;
-
-        if (overlap < 0f)
-        {
-            return false;
-        }
-
-        if (overlap < magnitude)
-        {
-            magnitude = overlap;
-            smallestAxis = axis;
-        }
-
-        return true;
     }
 }

@@ -23,6 +23,7 @@ internal static class GameEngine
         /// Loads all assets and calls <c>Start()</c> for all active objects using <c>DefaultBehaviour</c>
         /// </summary>
         Assets.LoadAssets();
+        DefaultBehaviour.InitCollection(); // Putting after Assets.LoadAssets() saves time loading
         DefaultBehaviour.StartAll();
 
         /// <summary>
