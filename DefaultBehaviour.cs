@@ -6,6 +6,7 @@ namespace Engine;
 
 public abstract class DefaultBehaviour
 {
+    public abstract string name {get; set;}
     public bool isActive
     {
         get;
@@ -35,7 +36,7 @@ public abstract class DefaultBehaviour
         set
         {
             field = value;
-            transform.gameObject = this;
+            rigidbody.gameObject = this;
         }
     }
     public virtual List<Collider> colliders {get; set;}
@@ -48,10 +49,10 @@ public abstract class DefaultBehaviour
 
     public DefaultBehaviour()
     {
-        allDefaultBehaviourObjs.Add(this);
         transform ??= new(this);
         rigidbody ??= new(this);
-        colliders ??= [];
+        colliders ??= new List<Collider>();
+        allDefaultBehaviourObjs.Add(this);
     }
 
     /// <summary>

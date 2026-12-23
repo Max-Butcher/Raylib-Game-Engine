@@ -74,7 +74,7 @@ public class Renderer
     public static void RenderText(string text, Vector2? pos = null, float fontSize = 128f, Font? font = null, float spacing = 2f, Color? color = null)
     {
         Color activeColor = color ?? Color.White;
-        Font activeFont = font ?? Assets.tomorrowFont;
+        Font activeFont = font ?? Raylib.GetFontDefault();
         Vector2 screenScale = new(Raylib.GetScreenWidth() / EngineStats.defaultCanvasResolution.X, Raylib.GetScreenHeight() / EngineStats.defaultCanvasResolution.Y);
         float uniformScale = MathF.Min(screenScale.X, screenScale.Y);
         fontSize *= uniformScale;
@@ -92,8 +92,12 @@ public class Renderer
         Color activeColor = tint ?? Color.White;
         scale *= GetUniformScale();
         Vector2 activePos = pos != null ? CentrePosition(texture.Dimensions * scale, pos * GetUniformScale()) : CentrePosition(texture.Dimensions);
+        Vector2 destinationSize = texture.Dimensions * scale;
+        Rectangle source = new(0f, 0f, texture.Width, texture.Height);
+        Rectangle destination = new(activePos.X, activePos.Y, destinationSize.X, destinationSize.Y);
+        Vector2 origin = destinationSize * 0.5f;
 
-        Raylib.DrawTextureEx(texture, activePos, rot, scale, activeColor);
+        Raylib.DrawTexturePro(texture, source, destination, origin, rot, activeColor);
     }
 
     /// <summary>

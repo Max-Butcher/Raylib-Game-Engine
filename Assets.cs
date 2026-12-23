@@ -34,7 +34,7 @@ public static class Assets
     /// Returns the full asset file path of a asset in the project
     /// <para>e.g. Assets/Image1.png -> C:Users/./././Project/Assets/Image1.png</para>
     /// </summary>
-    private static string GetAssetFilePath(string ExplorerFilePath)
+    public static string GetAssetFilePath(string ExplorerFilePath)
     {
         return Path.Combine(Environment.CurrentDirectory, ExplorerFilePath);
     }

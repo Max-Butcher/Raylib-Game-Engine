@@ -1,18 +1,27 @@
 using Engine.Physics.ColliderTypes;
+using Raylib_cs;
+using System.Numerics;
 
 namespace Engine.Objects.ObjectTypes;
 
 public abstract class GameText : DefaultBehaviour
 {
-    public virtual string text{get; set;}
-    public virtual float fontSize{get; set;}
-    public virtual Raylib_cs.Font font{get; set;}
-    public virtual float spacing{get; set;}
-    public virtual Raylib_cs.Color color{get; set;}
+    public virtual string text{get; set;} = "";
+    public virtual float fontSize{get; set;} = 36f;
+    public virtual Font font{get; set;} = Raylib.GetFontDefault();
+    public virtual float spacing{get; set;} = 2f;
+    public virtual Color color{get; set;} = Color.White;
 
-    private GameText()
+    /// <summary>
+    /// <inheritdoc />
+    /// <para>Instantiates a default AABBCollider when using <c>base.Start()</c>, <c>isActive = false</c></para>
+    /// </summary>
+    protected override void Start()
     {
-        text ??= "";
-        colliders ??= new([new AABBCollider(this, Raylib_cs.Raylib.MeasureTextEx(font, text, fontSize, spacing))]);
+        Vector2 textSize = Raylib.MeasureTextEx(font, text, fontSize, spacing);
+        colliders = new()
+        {
+            new AABBCollider(this, textSize * 0.5f)
+        };
     }
 }

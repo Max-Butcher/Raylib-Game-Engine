@@ -11,10 +11,11 @@ internal static class GameEngine
     public static void Main()
     {
         /// <summary>
-        /// Sets the window to fullscreen and initializes it with the title "Game"
+        /// Enables MSAA 4x, sets the window to fullscreen, and initializes it with the title "Game"
         /// </summary>
+        Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint);
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(980, 720, "Game");
+        Raylib.InitWindow(1600, 900, "Game");
 
         while (!Raylib.IsWindowReady()){};
 
