@@ -32,7 +32,7 @@ public static class Collisions
     /// Treats the collision as <c>collider1</c> hitting <c>collider2</c>, the resulting normal will point towards <c>collider1</c>
     /// </summary>
     /// <returns><c>Collision</c></returns>
-    public static Collision GetCollision(Collider collider1, Collider collider2)
+    public static Collision GetCollision(Collider? collider1, Collider? collider2)
     {
         if (collider1 is null || collider2 is null || !collider1.isActive || !collider2.isActive)
         {

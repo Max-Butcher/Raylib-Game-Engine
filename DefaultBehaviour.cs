@@ -196,5 +196,18 @@ public abstract class DefaultBehaviour
     public static List<T> GetDefaultBehavioursOfType<T>()
         where T : DefaultBehaviour => allDefaultBehaviourObjs.OfType<T>().ToList();
 
+    public static DefaultBehaviour? GetGameObject(string name)
+    {
+        foreach (var obj in allDefaultBehaviourObjs)
+        {
+            if (obj.name == name)
+            {
+                return obj;
+            }
+        }
+
+        return null;
+    }
+
     #endregion
 }
