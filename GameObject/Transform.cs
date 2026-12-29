@@ -43,9 +43,10 @@ public class Transform
         }
         set
         {
-            if (parent == null)
+            if (parent is null)
             {
                 position = value;
+                return;
             }
 
             position = parent!.transform.position + value.X * parent.transform.right + value.Y * parent.transform.up;
@@ -53,15 +54,13 @@ public class Transform
     }
     public float localRotation
     {
-        get
-        {
-            return parent == null ? rotation : rotation - parent.transform.rotation;
-        }
+        get => parent is null ? rotation : rotation - parent.transform.rotation;
         set
         {
-            if (parent == null)
+            if (parent is null)
             {
                 rotation = value;
+                return;
             }
 
             rotation = value + parent!.transform.rotation;
@@ -69,15 +68,13 @@ public class Transform
     }
     public float localScale
     {
-        get
-        {
-            return parent == null ? scale : scale / parent.transform.scale;
-        }
+        get => parent is null ? scale : scale / parent.transform.scale;
         set
         {
-            if (parent == null)
+            if (parent is null)
             {
                 scale = value;
+                return;
             }
 
             scale = value * parent!.transform.scale;
@@ -92,9 +89,9 @@ public class Transform
     )
     {
         this.gameObject = gameObject;
+        this.parent = parent;
         this.localPosition = localPosition ?? Vector2.Zero;
         this.localRotation = localRotation ?? 0f;
         this.localScale = localScale ?? 1f;
-        this.parent = parent;
     }
 }
